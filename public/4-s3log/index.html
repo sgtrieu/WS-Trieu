@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="vi" class="js csstransforms3d">
+  <head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="Hugo 0.148.2">
+    <meta name="description" content="">
+<meta name="author" content="journeyoftheaverageguy@gmail.com">
+
+    <link rel="icon" href="../images/favicon.png" type="image/png">
+
+    <title>Xây dựng mô hình học  :: AWS System Manager</title>
+
+    
+    <link href="../css/nucleus.css?1754586058" rel="stylesheet">
+    <link href="../css/fontawesome-all.min.css?1754586058" rel="stylesheet">
+    <link href="../css/hybrid.css?1754586058" rel="stylesheet">
+    <link href="../css/featherlight.min.css?1754586058" rel="stylesheet">
+    <link href="../css/perfect-scrollbar.min.css?1754586058" rel="stylesheet">
+    <link href="../css/auto-complete.css?1754586058" rel="stylesheet">
+    <link href="../css/atom-one-dark-reasonable.css?1754586058" rel="stylesheet">
+    <link href="../css/theme.css?1754586058" rel="stylesheet">
+    <link href="../css/hugo-theme.css?1754586058" rel="stylesheet">
+    
+    <link href="../css/theme-workshop.css?1754586058" rel="stylesheet">
+    
+    
+
+    <script src="../js/jquery-3.3.1.min.js?1754586058"></script>
+
+    <style>
+      :root #header + #content > #left > #rlblock_left{
+          display:none !important;
+      }
+      
+    </style>
+    
+
+  </head>
+  <body class="" data-url="../4-s3log/">
+    <nav id="sidebar" class="showVisitedLinks">
+
+
+
+  <div id="header-wrapper">
+    <div id="header">
+      <a id="logo" href="../">
+
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30" width="30%"><defs><style>.cls-1{fill:#fff;}.cls-2{fill:#f90;fill-rule:evenodd;}</style></defs><title>AWS-Logo_White-Color</title><path class="cls-1" d="M14.09,10.85a4.7,4.7,0,0,0,.19,1.48,7.73,7.73,0,0,0,.54,1.19.77.77,0,0,1,.12.38.64.64,0,0,1-.32.49l-1,.7a.83.83,0,0,1-.44.15.69.69,0,0,1-.49-.23,3.8,3.8,0,0,1-.6-.77q-.25-.42-.51-1a6.14,6.14,0,0,1-4.89,2.3,4.54,4.54,0,0,1-3.32-1.19,4.27,4.27,0,0,1-1.22-3.2A4.28,4.28,0,0,1,3.61,7.75,6.06,6.06,0,0,1,7.69,6.46a12.47,12.47,0,0,1,1.76.13q.92.13,1.91.36V5.73a3.65,3.65,0,0,0-.79-2.66A3.81,3.81,0,0,0,7.86,2.3a7.71,7.71,0,0,0-1.79.22,12.78,12.78,0,0,0-1.79.57,4.55,4.55,0,0,1-.58.22l-.26,0q-.35,0-.35-.52V2a1.09,1.09,0,0,1,.12-.58,1.2,1.2,0,0,1,.47-.35A10.88,10.88,0,0,1,5.77.32,10.19,10.19,0,0,1,8.36,0a6,6,0,0,1,4.35,1.35,5.49,5.49,0,0,1,1.38,4.09ZM7.34,13.38a5.36,5.36,0,0,0,1.72-.31A3.63,3.63,0,0,0,10.63,12,2.62,2.62,0,0,0,11.19,11a5.63,5.63,0,0,0,.16-1.44v-.7a14.35,14.35,0,0,0-1.53-.28,12.37,12.37,0,0,0-1.56-.1,3.84,3.84,0,0,0-2.47.67A2.34,2.34,0,0,0,5,11a2.35,2.35,0,0,0,.61,1.76A2.4,2.4,0,0,0,7.34,13.38Zm13.35,1.8a1,1,0,0,1-.64-.16,1.3,1.3,0,0,1-.35-.65L15.81,1.51a3,3,0,0,1-.15-.67.36.36,0,0,1,.41-.41H17.7a1,1,0,0,1,.65.16,1.4,1.4,0,0,1,.33.65l2.79,11,2.59-11A1.17,1.17,0,0,1,24.39.6a1.1,1.1,0,0,1,.67-.16H26.4a1.1,1.1,0,0,1,.67.16,1.17,1.17,0,0,1,.32.65L30,12.39,32.88,1.25A1.39,1.39,0,0,1,33.22.6a1,1,0,0,1,.65-.16h1.54a.36.36,0,0,1,.41.41,1.36,1.36,0,0,1,0,.26,3.64,3.64,0,0,1-.12.41l-4,12.86a1.3,1.3,0,0,1-.35.65,1,1,0,0,1-.64.16H29.25a1,1,0,0,1-.67-.17,1.26,1.26,0,0,1-.32-.67L25.67,3.64,23.11,14.34a1.26,1.26,0,0,1-.32.67,1,1,0,0,1-.67.17Zm21.36.44a11.28,11.28,0,0,1-2.56-.29,7.44,7.44,0,0,1-1.92-.67,1,1,0,0,1-.61-.93v-.84q0-.52.38-.52a.9.9,0,0,1,.31.06l.42.17a8.77,8.77,0,0,0,1.83.58,9.78,9.78,0,0,0,2,.2,4.48,4.48,0,0,0,2.43-.55,1.76,1.76,0,0,0,.86-1.57,1.61,1.61,0,0,0-.45-1.16A4.29,4.29,0,0,0,43,9.22l-2.41-.76A5.15,5.15,0,0,1,38,6.78a3.94,3.94,0,0,1-.83-2.41,3.7,3.7,0,0,1,.45-1.85,4.47,4.47,0,0,1,1.19-1.37A5.27,5.27,0,0,1,40.51.29,7.4,7.4,0,0,1,42.6,0a8.87,8.87,0,0,1,1.12.07q.57.07,1.08.19t.95.26a4.27,4.27,0,0,1,.7.29,1.59,1.59,0,0,1,.49.41.94.94,0,0,1,.15.55v.79q0,.52-.38.52a1.76,1.76,0,0,1-.64-.2,7.74,7.74,0,0,0-3.2-.64,4.37,4.37,0,0,0-2.21.47,1.6,1.6,0,0,0-.79,1.48,1.58,1.58,0,0,0,.49,1.18,4.94,4.94,0,0,0,1.83.92L44.55,7a5.08,5.08,0,0,1,2.57,1.6A3.76,3.76,0,0,1,47.9,11a4.21,4.21,0,0,1-.44,1.93,4.4,4.4,0,0,1-1.21,1.47,5.43,5.43,0,0,1-1.85.93A8.25,8.25,0,0,1,42.05,15.62Z"></path><path class="cls-2" d="M45.19,23.81C39.72,27.85,31.78,30,25,30A36.64,36.64,0,0,1,.22,20.57c-.51-.46-.06-1.09.56-.74A49.78,49.78,0,0,0,25.53,26.4,49.23,49.23,0,0,0,44.4,22.53C45.32,22.14,46.1,23.14,45.19,23.81Z"></path><path class="cls-2" d="M47.47,21.21c-.7-.9-4.63-.42-6.39-.21-.53.06-.62-.4-.14-.74,3.13-2.2,8.27-1.57,8.86-.83s-.16,5.89-3.09,8.35c-.45.38-.88.18-.68-.32C46.69,25.8,48.17,22.11,47.47,21.21Z"></path></svg>
+
+</a>
+
+    </div>
+    
+        <div class="searchbox">
+    <label for="search-by"><i class="fas fa-search"></i></label>
+    <input data-search-input id="search-by" type="search" placeholder="">
+    <span data-search-clear=""><i class="fas fa-times"></i></span>
+</div>
+
+
+<script type="text/javascript" src="../js/lunr.min.js?1754586058"></script>
+<script type="text/javascript" src="../js/auto-complete.js?1754586058"></script>
+
+<script type="text/javascript">
+    
+        var baseurl = "http:\/\/localhost:1313\/";
+    
+</script>
+
+<script type="text/javascript" src="../js/search.js?1754586058"></script>
+
+    
+  </div>
+
+    <div class="highlightable">
+    <ul class="topics">
+
+        
+          
+          
+
+
+
+
+ 
+  
+    
+    <li data-nav-id="/1-introduce/" title="Giới thiệu " class="dd-item 
+        
+        
+        
+        ">
+      <a href="../1-introduce/">
+           <b> 1. </b> Giới thiệu 
+          
+            <i class="fas fa-check read-icon"></i>
+          
+      </a>
+      
+              
+    </li>
+  
+ 
+
+          
+          
+
+
+
+
+ 
+  
+    
+    <li data-nav-id="/2-prerequiste/" title="Thu thập dữ liệu chi phí AWS" class="dd-item 
+        
+        
+        
+        ">
+      <a href="../2-prerequiste/">
+           <b> 2. </b> Thu thập dữ liệu chi phí AWS
+          
+            <i class="fas fa-check read-icon"></i>
+          
+      </a>
+      
+      
+        <ul>
+          
+          
+            
+          
+          
+          
+        
+          
+            
+            
+
+
+
+
+ 
+  
+    
+    <li data-nav-id="/2-prerequiste/2.3-cur/" title="Cost &amp; Usage Report (CUR)" class="dd-item 
+        
+        
+        
+        ">
+      <a href="../2-prerequiste/2.3-cur/">
+           <b> 2.1 </b> Cost &amp; Usage Report (CUR)
+          
+            <i class="fas fa-check read-icon"></i>
+          
+      </a>
+      
+              
+    </li>
+  
+ 
+
+            
+          
+        
+        </ul>
+              
+    </li>
+  
+ 
+
+          
+          
+
+
+
+
+ 
+  
+    
+    <li data-nav-id="/3-athena/" title="Dữ liệu chi phí Amazon Athena" class="dd-item 
+        
+        
+        
+        ">
+      <a href="../3-athena/">
+           <b> 3. </b> Dữ liệu chi phí Amazon Athena
+          
+            <i class="fas fa-check read-icon"></i>
+          
+      </a>
+      
+              
+    </li>
+  
+ 
+
+          
+          
+
+
+
+
+ 
+  
+    
+    <li data-nav-id="/4-s3log/" title="Xây dựng mô hình học " class="dd-item 
+        
+        active
+        
+        ">
+      <a href="../4-s3log/">
+           <b> 4. </b> Xây dựng mô hình học 
+          
+            <i class="fas fa-check read-icon"></i>
+          
+      </a>
+      
+              
+    </li>
+  
+ 
+
+          
+          
+
+
+
+
+ 
+  
+    
+    <li data-nav-id="/5-portfwd/" title="Triển khai nâng cao" class="dd-item 
+        
+        
+        
+        ">
+      <a href="../5-portfwd/">
+           <b> 5. </b> Triển khai nâng cao
+          
+            <i class="fas fa-check read-icon"></i>
+          
+      </a>
+      
+              
+    </li>
+  
+ 
+
+          
+          
+
+
+
+
+ 
+  
+    
+    <li data-nav-id="/6-ec2/" title="Python lên EC2 cảnh báo Gmail vs crontab " class="dd-item 
+        
+        
+        
+        ">
+      <a href="../6-ec2/">
+          <b>6. </b>Python lên EC2 cảnh báo Gmail vs crontab 
+          
+            <i class="fas fa-check read-icon"></i>
+          
+      </a>
+      
+              
+    </li>
+  
+ 
+
+          
+          
+
+
+
+
+ 
+  
+    
+    <li data-nav-id="/6-cleanup-copy/" title="Dọn dẹp tài nguyên  " class="dd-item 
+        
+        
+        
+        ">
+      <a href="../6-cleanup-copy/">
+          <b>7. </b>Dọn dẹp tài nguyên  
+          
+            <i class="fas fa-check read-icon"></i>
+          
+      </a>
+      
+              
+    </li>
+  
+ 
+
+          
+         
+    </ul>
+
+    
+    
+      <section id="shortcuts">
+        <h3></h3>
+        <ul>
+          
+              <li> 
+                  <a class="padding" href="https://www.facebook.com/groups/awsstudygroupfcj/"><i class='fab fa-facebook'></i> AWS Study Group</a>
+              </li>
+          
+        </ul>
+      </section>
+    
+
+    
+    <section id="prefooter">
+      <hr/>
+      <ul>
+      
+        <li>
+          <a class="padding">
+            <i class="fas fa-language fa-fw"></i>
+          <div class="select-style">
+            <select id="select-language" onchange="location = this.value;">
+          
+          
+          
+              
+              
+                  
+              
+                  
+                    
+                    
+                      <option id="vi" value="http://localhost:1313/4-s3log/" selected>Tiếng Việt</option>
+                    
+                  
+              
+          
+        </select>
+        <svg version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+          width="255px" height="255px" viewBox="0 0 255 255" style="enable-background:new 0 0 255 255;" xml:space="preserve">
+          <g>
+            <g id="arrow-drop-down">
+              <polygon points="0,63.75 127.5,191.25 255,63.75 		" />
+            </g>
+          </g>
+        </svg>
+        </div>
+        </a>
+        </li>
+      
+      
+      
+        <li><a class="padding" href="#" data-clear-history-toggle=""><i class="fas fa-history fa-fw"></i> </a></li>
+      
+      </ul>
+    </section>
+    
+    <section id="footer">
+      <left>
+    
+     <b> Workshop</b> <br>
+    <img src="https://hitwebcounter.com/counter/counter.php?page=7920860&style=0038&nbdigits=9&type=page&initCount=0" title="Migrate" Alt="web counter"   border="0" /></a>  <br>
+     <b> <a href="https://cloudjourney.awsstudygroup.com/">Cloud Journey</a></b> <br>
+    <img src="https://hitwebcounter.com/counter/counter.php?page=7830807&style=0038&nbdigits=9&type=page&initCount=0" title="Total CLoud Journey" Alt="web counter"   border="0"   />
+     
+</left>
+<left>
+    <br>
+    <br>
+        <b> Last Updated </b> <br>
+        <i><font color=orange>8/7/2025</font></i>
+    </left>
+    <left>
+        <br>
+        <br>
+            <b> Team </b> <br>
+           
+            <i>
+                <a href="https://www.linkedin.com/in/jotaguy"  style="color:orange">Gia Hưng </a> <br>
+                <a href="https://www.linkedin.com/in/ph%E1%BA%A1m-c%C3%B4ng-nh%E1%BA%ADt-tri%E1%BB%81u-03227b338/"  style="color:orange">Triều Phạm </a>
+               
+        </i>
+        </left>
+
+<script async defer src="https://buttons.github.io/buttons.js"></script>
+
+    </section>
+  </div>
+</nav>
+
+
+
+
+        <section id="body">
+        <div id="overlay"></div>
+        <div class="padding highlightable">
+              
+              <div>
+                <div id="top-bar">
+                
+                
+                <div id="breadcrumbs" itemscope="" itemtype="http://data-vocabulary.org/Breadcrumb">
+                    <span id="sidebar-toggle-span">
+                        <a href="#" id="sidebar-toggle" data-sidebar-toggle="">
+                          <i class="fas fa-bars"></i>
+                        </a>
+                    </span>
+                  
+                  <span id="toc-menu"><i class="fas fa-list-alt"></i></span>
+                  
+                  <span class="links">
+                 
+                 
+                    
+          
+          
+            
+            
+          
+          
+            <a href='../'>Cost Anomaly Detection with Machine Learning</a> > Xây dựng mô hình học 
+          
+        
+          
+        
+                 
+                  </span>
+                </div>
+                
+                    <div class="progress">
+    <div class="wrapper">
+<nav id="TableOfContents">
+  <ul>
+    <li>
+      <ul>
+        <li></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+    </div>
+</div>
+
+                
+              </div>
+            </div>
+            
+        <div id="head-tags">
+        
+
+        </div>
+        
+        <div id="body-inner">
+          
+            <h1>
+              
+              Xây dựng mô hình học 
+            </h1>
+          
+
+        
+
+
+
+	<p><strong>Bước 1</strong> tải : pip nếu chưa cài đặt</p>
+<ul>
+<li>
+<p>Mở <strong>Windowns PowerShell</strong>
+copy:
+<code>pip install pandas scikit-learn matplotlib seaborn</code>
+<img src="../images/4.s3/4.1.png" alt="VPC"></p>
+</li>
+<li>
+<p>Tiếp tục lấy dữ liệu mẫu file .csv ở S3 ở bước trên</p>
+</li>
+<li>
+<p>Lưu ý: phải down <strong>file .csv</strong> (nó là chi phí của bạn sẽ là dữ liệu để tìm kiếm dữ liệu phát hiện chi phí bất thường, nếu tài khoản bạn không có chi phí phát sinh bất thường thì hãy sữ dụng dữ liệu mẫu của tôi ở bước sau)
+<img src="../images/4.s3/4.2.png" alt="VPC"></p>
+</li>
+<li>
+<p>Dữ liệu mẫu</p>
+</li>
+<li>
+<p>Lưu nó vào file note và đổi đuôi thành .csv để sử dụng</p>
+</li>
+</ul>
+<p>UsageDate	Service	UsageType	Cost</p>
+<p>2025-07-01	AmazonEC2	BoxUsage:t3.micro	0.01</p>
+<p>2025-07-02	AmazonEC2	BoxUsage:t3.micro	0.01</p>
+<p>2025-07-03	AmazonS3	DataTransfer-Out-Bytes	5.00</p>
+<p>2025-07-04	AmazonEC2	BoxUsage:t3.micro	0.01</p>
+<p>2025-07-05	AmazonEC2	BoxUsage:t3.micro	1.50 ← bất thường</p>
+<p><strong>Bước 2:</strong> Lưu ý cài đặt ngôn ngữ python trước</p>
+<ul>
+<li>
+<p>Sau đó chạy code xây dựng mô hình phát hiện chi phí bất thường</p>
+</li>
+<li>
+<p>Trong bước tiền xử lý dữ liệu, tôi sử dụng thư viện pandas để đọc và xử lý tập dữ liệu chi phí AWS từ file .csv. Trước tiên, tôi chuyển cột ngày &ldquo;UsageDate&rdquo; sang định dạng thời gian (datetime) nhằm phục vụ cho việc phân tích theo chuỗi thời gian. Sau đó, tôi sắp xếp dữ liệu theo thứ tự ngày tăng dần để mô hình học máy có thể hiểu đúng diễn biến chi phí theo thời gian. Đây là bước chuẩn bị quan trọng nhằm đảm bảo chất lượng dữ liệu đầu vào cho mô hình phát hiện bất thường.</p>
+</li>
+<li>
+<p>Đoạn code sau được viết bằng py</p>
+</li>
+<li>
+<p>Phải để file <strong>.csv</strong> chung thư mục của đoạn code
+<img src="../images/4.s3/4.3.png" alt="VPC"></p>
+</li>
+<li>
+<p>sau đó chạy file py bạn sẽ thấy hiển thị biểu đồ với chi phí cao bất thường<br>
+<img src="../images/4.s3/4.4.png" alt="VPC"></p>
+</li>
+<li>
+<p><strong>“Vì dữ liệu thật không sẵn có, tôi sử dụng dữ liệu mô phỏng tương tự Cost and Usage Report. Mô hình Isolation Forest được huấn luyện để phát hiện chi phí bất thường. Kết quả cho thấy mô hình có thể xác định được các điểm chi phí tăng đột ngột một cách hiệu quả.”</strong></p>
+</li>
+</ul>
+<h4 id="kết-luận"><strong>Kết luận:</strong></h4>
+<ul>
+<li>
+<p>Trong phần này,tôi đã xây dựng một mô hình học máy đơn giản sử dụng thuật toán Isolation Forest để phát hiện các điểm bất thường trong chi phí sử dụng dịch vụ AWS. Sau khi tiền xử lý và phân tích dữ liệu, mô hình đã được huấn luyện trên cột chi phí (Cost) và phát hiện ra một số điểm có dấu hiệu bất thường, cụ thể là những ngày có giá trị chi phí cao đột biến so với xu hướng thông thường.</p>
+</li>
+<li>
+<p>Mô hình hoạt động hiệu quả trên tập dữ liệu mẫu nhỏ, minh chứng qua biểu đồ trực quan hiển thị rõ ràng các điểm chi phí bất thường. Những điểm này có thể là dấu hiệu của việc sử dụng sai tài nguyên, bị rò rỉ chi phí, hoặc các hoạt động bất thường trong hệ thống.</p>
+</li>
+<li>
+<p>Việc áp dụng thuật toán học máy như Isolation Forest cho phép phát hiện sớm các chi phí không hợp lý mà không cần phải đặt ngưỡng thủ công, giúp tiết kiệm thời gian và nâng cao khả năng giám sát chi phí tự động. Kết quả bước đầu cho thấy hướng tiếp cận này là khả thi, hiệu quả, và có thể mở rộng thêm trong các hệ thống lớn hơn, với nhiều dịch vụ AWS hơn.</p>
+</li>
+<li>
+<p>Trong các phần tiếp theo, tôi sẽ tập trung vào việc tự động hóa cảnh báo, cải thiện độ chính xác mô hình, và tích hợp vào quy trình giám sát chi phí của doanh nghiệp một cách linh hoạt và hiệu quả hơn.</p>
+</li>
+</ul>
+
+
+
+
+
+<footer class=" footline" >
+	
+</footer>
+
+        
+        </div> 
+        
+
+      </div>
+
+    <div id="navigation">
+        
+        
+        
+        
+            
+            
+                
+                    
+                    
+                
+                
+
+                    
+                    
+                        
+                    
+                    
+
+                    
+                        
+            
+            
+                
+                    
+                        
+                        
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                        
+                    
+                    
+
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                        
+                        
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+                        
+            
+            
+                
+                    
+                
+                
+
+                    
+                    
+                    
+
+                    
+            
+        
+                    
+            
+        
+        
+        
+
+
+	 
+	 
+		
+			<a class="nav nav-prev" href="../3-athena/" title="Dữ liệu chi phí Amazon Athena"> <i class="fa fa-chevron-left"></i></a>
+		
+		
+			<a class="nav nav-next" href="../5-portfwd/" title="Triển khai nâng cao" style="margin-right: 0px;"><i class="fa fa-chevron-right"></i></a>
+		
+	
+    </div>
+
+    </section>
+    
+    <div style="left: -1000px; overflow: scroll; position: absolute; top: -1000px; border: none; box-sizing: content-box; height: 200px; margin: 0px; padding: 0px; width: 200px;">
+      <div style="border: none; box-sizing: content-box; height: 200px; margin: 0px; padding: 0px; width: 200px;"></div>
+    </div>
+    <script src="../js/clipboard.min.js?1754586058"></script>
+    <script src="../js/perfect-scrollbar.min.js?1754586058"></script>
+    <script src="../js/perfect-scrollbar.jquery.min.js?1754586058"></script>
+    <script src="../js/jquery.sticky.js?1754586058"></script>
+    <script src="../js/featherlight.min.js?1754586058"></script>
+    <script src="../js/highlight.pack.js?1754586058"></script>
+    <script>hljs.initHighlightingOnLoad();</script>
+    <script src="../js/modernizr.custom-3.6.0.js?1754586058"></script>
+    <script src="../js/learn.js?1754586058"></script>
+    <script src="../js/hugo-learn.js?1754586058"></script>
+
+    <link href="../mermaid/mermaid.css?1754586058" rel="stylesheet" />
+    <script src="../mermaid/mermaid.js?1754586058"></script>
+    <script>
+        mermaid.initialize({ startOnLoad: true });
+    </script>
+    <script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-158079754-2', 'auto');
+  ga('send', 'pageview');
+
+</script>
+
+  </body>
+</html>
+

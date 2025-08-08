@@ -1,0 +1,99 @@
+[
+{
+	"uri": "http://localhost:1313/",
+	"title": "Cost Anomaly Detection with Machine Learning",
+	"tags": [],
+	"description": "",
+	"content": "Cost Anomaly Detection with Machine Learning Tổng quan Phát hiện chi phí bất thường với Machine Learning là dự án ứng dụng mô hình học máy để phát hiện các khoản chi tiêu bất thường trên hệ thống AWS. Mục tiêu là tự động giám sát, nhận diện các mẫu chi phí bất thường và gửi cảnh báo kịp thời đến người quản trị nhằm kiểm soát ngân sách hiệu quả hơn.\nNội dung Giới thiệu Thu thập dữ liệu chi phí AWS Xử lý dữ liệu với AMAZON ATHENA Huấn luyện mô hình ML Tự động chạy phát hiện bất thường hàng ngày/tuần Triển khai mã Python lên máy chủ EC2 và gửi email cảnh báo Gmail mỗi ngày bằng crontab Monitoring setup cho dự án Cost Anomaly Detection with Machine Learning Dọn dẹp tài nguyên "
+},
+{
+	"uri": "http://localhost:1313/1-introduce/",
+	"title": "Giới thiệu ",
+	"tags": [],
+	"description": "",
+	"content": "Hệ thống phát hiện bất thường chi phí AWS được thiết kế với kiến trúc tối giản, hướng đến mục tiêu dễ triển khai, tận dụng dịch vụ miễn phí hoặc trong Free Tier, đồng thời đảm bảo các yếu tố sau:\nThu thập dữ liệu chi phí từ AWS Cost and Usage Report (CUR).\nTiền xử lý dữ liệu để định dạng phù hợp cho mô hình Machine Learning.\nPhát hiện bất thường bằng mô hình học không giám sát như Isolation Forest.\nGửi cảnh báo ngay khi phát hiện điểm bất thường.\nTrực quan hóa chi phí và log cảnh báo.\n"
+},
+{
+	"uri": "http://localhost:1313/2-prerequiste/2.1-s3/",
+	"title": "TẠO BUCKET S3",
+	"tags": [],
+	"description": "",
+	"content": "Mục tiêu: Tạo một bucket trên S3 để lưu Cost \u0026amp; Usage Report (CUR) – nguồn dữ liệu chính để train mô hình.\n📝 Cách làm: Vào S3 → Click “Create bucket” Đặt tên ví dụ: aws-cost-usage-data- Tắt “Block all public access” (nếu cần), còn lại để mặc định. Click “Create bucket”. Đầu tiên phải tìm kiếm S3 Create bucket Đặt tên bucket\nĐặt tên ví dụ: aws-cost-usage-data-\u0026lt;yourname\u0026gt; Để mặt định tất cả Nhấn tạo bucket Tạo thành công bucket "
+},
+{
+	"uri": "http://localhost:1313/2-prerequiste/2.2-iamrole/",
+	"title": "Tạo IAM Role",
+	"tags": [],
+	"description": "",
+	"content": "Tạo IAM Role Trong bước này chúng ta sẽ tiến hành tạo IAM Role.\nTruy cập vào giao diện quản trị dịch vụ IAM\nỞ thanh điều hướng bên trái, click Roles.\nClick Create role. Click Custom trust policy\nSửa lại với đoạn code sau { \u0026ldquo;Version\u0026rdquo;: \u0026ldquo;2012-10-17\u0026rdquo;, \u0026ldquo;Statement\u0026rdquo;: [ { \u0026ldquo;Effect\u0026rdquo;: \u0026ldquo;Allow\u0026rdquo;, \u0026ldquo;Principal\u0026rdquo;: { \u0026ldquo;Service\u0026rdquo;: \u0026ldquo;billingreports.amazonaws.com\u0026rdquo; }, \u0026ldquo;Action\u0026rdquo;: \u0026ldquo;sts:AssumeRole\u0026rdquo; } ] } Sau đó bấm next\nClick Next. Trong Add permissions. Kiểm tra phải có các policy: AmazonS3ReadOnlyAccess, AWSGlueServiceRole, AthenaFullAccess, AmazonSNSFullAccess, AmazonEventBridgeFullAccess. Click Next. Đặt role name là CostDetectionLambdaRole, sau đó chọn Create role. Click Create Role. 7. Tạo thành công.\n"
+},
+{
+	"uri": "http://localhost:1313/2-prerequiste/",
+	"title": "Thu thập dữ liệu chi phí AWS",
+	"tags": [],
+	"description": "",
+	"content": "Nội dung Đầu tiên là hướng dẫn chi tiết từng bước cho Giai đoạn 1: Chuẩn bị môi trường và tài khoản AWS để thực hiện dự án “Cost Anomaly Detection with Machine Learning”, đồng thời mình sẽ ghi chú lại các phần bạn cần chụp ảnh để up lên Hugo Workshop.\n🧭 phần 1: CHUẨN BỊ MÔI TRƯỜNG TRIỂN KHAI TRÊN AWS\nTẠO BUCKET S3 ĐỂ LƯU TRỮ DỮ LIỆU CHI PHÍ Tạo IAM Role BẬT Cost \u0026amp; Usage Report (CUR) "
+},
+{
+	"uri": "http://localhost:1313/2-prerequiste/2.3-cur/",
+	"title": "Cost &amp; Usage Report (CUR)",
+	"tags": [],
+	"description": "",
+	"content": "Tạo → Cost \u0026amp; Usage Reports Mục tiêu: Thiết lập báo cáo chi phí tự động lưu vào S3 hàng ngày.\nVào Billing → Cost \u0026amp; Usage Reports. Link: https://us-east-1.console.aws.amazon.com/billing/home#/reports.\nBấm tạo report Tại phần Specify report details Report name : cur-cost-report Additional content tích vào : Include resource IDs Split cost allocation data click next Lưu địa chỉ của bucket S3 vừa khỏi tạo ở phần 2.1 Tại phần Set delivery options Set delivery options : cur-data Report data time granularity tích vào : Daily Report data integration: Amazon Athena click next Kiểm tra lại thông tin sau đó bấm tạo report Khởi tạo thành công Sau khi khởi tạo thành công thì vào thư mục: Amazon S3 -\u0026gt; Buckets -\u0026gt; aws-cost-usage-data-trieu\nKiểm tra xem đã có thư mục cur-data/ chưa Nó sẽ mất khoảng 1 ngày để khởi tạo file nếu là lần đầu tiên sử dụng Lưu ý :Tạo xong chúng ta có sẽ tiếp tục truy vấn thông qua Athena "
+},
+{
+	"uri": "http://localhost:1313/3-athena/",
+	"title": "Dữ liệu chi phí Amazon Athena",
+	"tags": [],
+	"description": "",
+	"content": "PHÂN TÍCH DỮ LIỆU CHI PHÍ VỚI AMAZON ATHENA Kết nối Athena tới dữ liệu trong bucket S3 mà bạn đã thiết lập ở phần 1. Truy cập AWS Management Console và mở dịch vụ Athena. Thiết lập nơi lưu query results (chỉ lần đầu) •\tNhấn “Settings”\n•\tNhấn Manage\nvào settings chọn manage để chọn chổ chứa s3 vừa tạo\n• copy Account ID • setting chọn địa chỉ s3 vừa khởi tạo\n• Past id aws của bản thân\n• Tích chọn vào Assign bucket owner full control over query results\n• sau đó bấm save.\nlưu thành công Tạo database Athena •\tVào tab Query Editor, chạy đoạn SQL sau: sql\nSao chép: CREATE DATABASE cost_usage_db; Tiếp theo bạn cần CREATE EXTERNAL TABLE để liên kết bảng với dữ liệu trong S3 của bạn vì vậy nên tìm lại đường dẫn của urc s3 của bạn ở\nBilling and Cost Management -\u0026gt;Data Exports-\u0026gt;cost-report-daily Tìm và sao chép link như hình sau:\nSửa lại đoạn code theo đường dẫn của bạn: CREATE EXTERNAL TABLE IF NOT EXISTS cost_usage_db.cur_cost_data (\nidentity_line_item_id string,\nbill_bill_type string,\nbill_billing_entity string,\nbill_invoice_id string,\nbill_payer_account_id string,\nbill_billing_period_start_date string,\nbill_billing_period_end_date string,\nline_item_usage_account_id string,\nline_item_line_item_type string,\nline_item_usage_start_date string,\nline_item_usage_end_date string,\nline_item_product_code string,\nline_item_usage_type string,\nline_item_operation string,\nline_item_availability_zone string,\nline_item_resource_id string,\nline_item_usage_amount double,\nline_item_unblended_rate double,\nline_item_unblended_cost double,\nline_item_currency_code string,\nproduct_product_name string,\npricing_term string,\npricing_unit string\n)\nPARTITIONED BY (year string, month string)\nSTORED AS PARQUET\nLOCATION \u0026lsquo;s3://aws-cost-usage-data-trieu/cur-data/\u0026rsquo;\nTBLPROPERTIES (\n\u0026ldquo;projection.enabled\u0026rdquo; = \u0026ldquo;true\u0026rdquo;, \u0026ldquo;projection.year.type\u0026rdquo; = \u0026ldquo;integer\u0026rdquo;, \u0026ldquo;projection.year.range\u0026rdquo; = \u0026ldquo;2024,2026\u0026rdquo;, \u0026ldquo;projection.month.type\u0026rdquo; = \u0026ldquo;integer\u0026rdquo;, \u0026ldquo;projection.month.range\u0026rdquo; = \u0026ldquo;1,12\u0026rdquo;, \u0026ldquo;storage.location.template\u0026rdquo; = \u0026ldquo;s3://aws-cost-usage-data-trieu/cur-data/${year}/${month}/\u0026rdquo;\n);\nClear và chạy câu lệnh trên tiếp tục chạy : MSCK REPAIR TABLE cost_usage_db.cur_cost_data; Vì tài khoản của tôi chưa có phát sinh chi phí trong tháng đó nên sẽ không có gì\n"
+},
+{
+	"uri": "http://localhost:1313/4-xaydung/",
+	"title": "Xây dựng mô hình học ",
+	"tags": [],
+	"description": "",
+	"content": "Bước 1 tải : pip nếu chưa cài đặt\nMở Windowns PowerShell copy: pip install pandas scikit-learn matplotlib seaborn Tiếp tục lấy dữ liệu mẫu file .csv ở S3 ở bước trên\nLưu ý: phải down file .csv (nó là chi phí của bạn sẽ là dữ liệu để tìm kiếm dữ liệu phát hiện chi phí bất thường, nếu tài khoản bạn không có chi phí phát sinh bất thường thì hãy sữ dụng dữ liệu mẫu của tôi ở bước sau) Dữ liệu mẫu\nLưu nó vào file note và đổi đuôi thành .csv để sử dụng\nUsageDate\tService\tUsageType\tCost\n2025-07-01\tAmazonEC2\tBoxUsage:t3.micro\t0.01\n2025-07-02\tAmazonEC2\tBoxUsage:t3.micro\t0.01\n2025-07-03\tAmazonS3\tDataTransfer-Out-Bytes\t5.00\n2025-07-04\tAmazonEC2\tBoxUsage:t3.micro\t0.01\n2025-07-05\tAmazonEC2\tBoxUsage:t3.micro\t1.50 ← bất thường\nBước 2: Lưu ý cài đặt ngôn ngữ python trước\nSau đó chạy code xây dựng mô hình phát hiện chi phí bất thường\nTrong bước tiền xử lý dữ liệu, tôi sử dụng thư viện pandas để đọc và xử lý tập dữ liệu chi phí AWS từ file .csv. Trước tiên, tôi chuyển cột ngày \u0026ldquo;UsageDate\u0026rdquo; sang định dạng thời gian (datetime) nhằm phục vụ cho việc phân tích theo chuỗi thời gian. Sau đó, tôi sắp xếp dữ liệu theo thứ tự ngày tăng dần để mô hình học máy có thể hiểu đúng diễn biến chi phí theo thời gian. Đây là bước chuẩn bị quan trọng nhằm đảm bảo chất lượng dữ liệu đầu vào cho mô hình phát hiện bất thường.\nĐoạn code sau được viết bằng py\nPhải để file .csv chung thư mục của đoạn code sau đó chạy file py bạn sẽ thấy hiển thị biểu đồ với chi phí cao bất thường\n“Vì dữ liệu thật không sẵn có, tôi sử dụng dữ liệu mô phỏng tương tự Cost and Usage Report. Mô hình Isolation Forest được huấn luyện để phát hiện chi phí bất thường. Kết quả cho thấy mô hình có thể xác định được các điểm chi phí tăng đột ngột một cách hiệu quả.”\nKết luận: Trong phần này,tôi đã xây dựng một mô hình học máy đơn giản sử dụng thuật toán Isolation Forest để phát hiện các điểm bất thường trong chi phí sử dụng dịch vụ AWS. Sau khi tiền xử lý và phân tích dữ liệu, mô hình đã được huấn luyện trên cột chi phí (Cost) và phát hiện ra một số điểm có dấu hiệu bất thường, cụ thể là những ngày có giá trị chi phí cao đột biến so với xu hướng thông thường.\nMô hình hoạt động hiệu quả trên tập dữ liệu mẫu nhỏ, minh chứng qua biểu đồ trực quan hiển thị rõ ràng các điểm chi phí bất thường. Những điểm này có thể là dấu hiệu của việc sử dụng sai tài nguyên, bị rò rỉ chi phí, hoặc các hoạt động bất thường trong hệ thống.\nViệc áp dụng thuật toán học máy như Isolation Forest cho phép phát hiện sớm các chi phí không hợp lý mà không cần phải đặt ngưỡng thủ công, giúp tiết kiệm thời gian và nâng cao khả năng giám sát chi phí tự động. Kết quả bước đầu cho thấy hướng tiếp cận này là khả thi, hiệu quả, và có thể mở rộng thêm trong các hệ thống lớn hơn, với nhiều dịch vụ AWS hơn.\nTrong các phần tiếp theo, tôi sẽ tập trung vào việc tự động hóa cảnh báo, cải thiện độ chính xác mô hình, và tích hợp vào quy trình giám sát chi phí của doanh nghiệp một cách linh hoạt và hiệu quả hơn.\n"
+},
+{
+	"uri": "http://localhost:1313/5-nangcao/",
+	"title": "Triển khai nâng cao",
+	"tags": [],
+	"description": "",
+	"content": "Mục tiêu: Tự động chạy phát hiện bất thường hàng ngày/tuần. Gửi cảnh báo (email hoặc log) nếu phát hiện bất thường. Tùy chọn: Triển khai trên AWS (Lambda hoặc EC2) để chạy tự động. ở bước này bạn bạn sẽ viết code để có thể đọc file ở mục data/mock_aws_cost_data.csv và sau đó sẽ log các bất thường vào file logs/anomaly_log.txt. Bước đầu phải tạo file và thư mục như hình sau: Chú thích:\nThư mục data: sẽ chứa các dữ liệu từ thư mục trước mà bạn đã tạo ở các bước trước log : sẽ chứa các kết quả bất thường hằng ngày và từ đó bạn sẽ làm cơ sở để gửi kết quả bất thường về gmail src: chỉ để chứa và sửa lại các hàm run.py sẽ là nơi : Đọc file dữ liệu mới. Gọi mô hình phát hiện bất thường (từ src/detect_anomaly.py). Log các bất thường vào file logs/anomaly_log.txt. (Tùy chọn) Gửi email cảnh báo. 2. Đoạn code của sur: 3. Đoạn code của run.py 4. Sau khi chạy run.py thì kết quả sẽ được đưa về tệp log "
+},
+{
+	"uri": "http://localhost:1313/6-ec2/",
+	"title": "Python lên EC2 cảnh báo Gmail vs crontab ",
+	"tags": [],
+	"description": "",
+	"content": "Triển khai mã Python lên máy chủ EC2 và gửi email cảnh báo Gmail mỗi ngày bằng crontab. Tạo thư mục như sau :\ncost_anomaly_project/\n├── run.py ├── detect_anomaly.py └── mock_aws_cost_data.csv Đoạn code sau sẽ cho gửi gmail về nếu phát hiện chi phí bất thường ở file .csv 2. Sau đó text thử có gửi gmail về máy không\nChạy file run.py Kết quả đã gửi gmail thành công ! Code đã hoàn thiện đã gửi mail được bây giờ chúng ta sẽ up lên ec2 và tạo tự động gửi mail vào hằng ngày Bước đầu tạo tạo EC2-\u0026gt; Instances -\u0026gt;Launch an instance Tại link https://console.aws.amazon.com/ec2/ Các thông số để mặt định Sau đó đợi để tạo máy chủ EC2 Quá trình tạo hoàn tất Note lại địa chỉ ipv4 ở ec2 Của tôi là 44.212.0.215 Note lại key của ec2 vừa tạo sau đó chúng ta sẽ dùng git dể kết nối ec2 Lưu ý phải lưu thư mục key vào đúng thư mục của run.py bạn đang làm. 4. Ở thư mục bạn đang code dùng git bash tại đó\nSau đó chạy lệnh chmod 400 trieukey.pem Thay trieukey.pem bằng key của bạn Giải thích vì sao dùng lệnh vậy: vì chỉ chủ sỡ hữu mới được được file để bảo mật Tiếp theo dùng lệnh ssh -i “trieukey.pem” ec2-user@your-server.amazonaws.com (Lưu ý :Thay tên của key của bạn và ipv4 cua EC2 để kết nối ) Để kết nối với máy chủ EC2 Sau đó nhập yes để kết nối Kết quả kết nối đã thành công Sau đó tiếp tục chạy các lệnh sau : sudo yum update -y sudo yum install python3 -y pip3 install --upgrade pip pip3 install pandas matplotlib Cài đặt hoàn tất các thư viện Tiếp theo chúng ta sẽ up run.py lên EC2 up run.py lên máy chủ EC2 scp -i trieukey.pem run.py ec2-user@44.212.0.215:~ Thay key cũng như ipv4 của bạn Tiếp tục vs file detect_anomaly.py Tiếp tục vs file moc_aws_cost_data. csv Sau khi up hết các file lên EC2 thì chúng ta sẽ chạy thử trên EC2 Chúng ta sẽ kết nối lại với máy EC2 với dòng lệnh ssh -i “trieukey.pem” ec2-user@your-server.amazonaws.com Sau đó chạy với câu lệnh python3 run.py Kết quả hiển thị đã thành công gửi gmail, hãy vào gmail check "
+},
+{
+	"uri": "http://localhost:1313/7-monitoring/",
+	"title": "Monitoring setup ",
+	"tags": [],
+	"description": "",
+	"content": "Monitoring setup cho dự án Cost Anomaly Detection with Machine Learning. Mục tiêu phần này là thiết lập quá trình giám sát tự động hằng ngày, gồm:\n🎯 Mục tiêu: Tự động chạy script run.py mỗi ngày. Ghi log lại mỗi lần chạy (thành công hoặc lỗi). Giữ cho hệ thống hoạt động ổn định, dễ kiểm tra lại khi có sự cố. 1. Đầu tiên chúng ta sẽ tạo thư mục log vd: /logs\ntạo thư mục log vào ec2 để chứa và ghi lại mỗi ngày Đăng nhập vào ec2 bằng git như các bước trên sau đó chạy lệnh mkdir -p ~/logs sau đó : ls Để kiểm tra tất cả các thư mục cũng như file đã tạo xem đã có chưa 2. Sau đó sửa lại file run.py để có chức năng ghi vào file log mỗi khi báo cáo hằng ngày thêm code them code sau :# ==== Ghi log ==== with open(log_file_path, \u0026ldquo;a\u0026rdquo;) as f:\nf.write(f\u0026quot;[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] {log_status}\\n\u0026quot;) 3. Sau đó update file run.py để ghi vào file log hằng ngày\nscp -i \u0026quot;trieukey.pem\u0026quot; run.py ec2-user@18.234.207.57:~/\nđăng nhập vào lại ec2 :ssh -i \u0026quot;trieukey.pem\u0026quot; ec2-user@18.234.207.57\nkiểm tra các thư mục lại lần nữa bằng : ls\nsau đó chạy: python3 run.py\nsau đó kiểm tra file log: cat ~/logs/anomaly_log.txt\n4. Thiết lập tự động chạy hằng ngày bằng cron để giám sát tự động.\nĐâu tiên Mở crontab\nNếu chưa có thì cài như sau:\nsudo yum install cronie -y Khởi động dịch vụ cron: sudo systemctl start crond sudo systemctl enable crond Kiểm tra lại cron đã hoạt động chưa\nsystemctl status crond\nGiờ thử lại lệnh: crontab -e sau đó hãy xát nhận đường dẫn của run.py bằng cách: realpath ~/run.py Mở trình soạn thảo crontab crontab -e (nếu lần đầu dùng thì nhấn phím i để soạn) Thêm dòng cron vào cuối file: 0 9 * * * /usr/bin/python3 /home/ec2-user/run.py \u0026gt;\u0026gt; /home/ec2-user/run.log 2\u0026gt;\u0026amp;1\nNhấn Esc để thoát chế độ Insert Gõ :wq (gõ dấu hai chấm : trước) rồi nhấn Enter Bạn có thể kiểm tra đường dẫn Python bằng lệnh: which python3 Nếu dùng nano: •\tNhấn Ctrl + O → Enter để lưu •\tNhấn Ctrl + X để thoát Kiểm tra crontab đã lưu chưa: crontab -l Kiểm tra log lần chạy sau\nSau khi đến đúng thời gian cron chạy (hoặc bạn có thể test tạm bằng cách chỉnh thời gian gần hiện tại), kiểm tra log bằng: ```cat ~/logs.txt`` Sau 14h hôm sau, bạn có thể xem log.\n"
+},
+{
+	"uri": "http://localhost:1313/8-cleanup/",
+	"title": "Dọn dẹp tài nguyên  ",
+	"tags": [],
+	"description": "",
+	"content": "XÓA EC2. Truy cập EC2 click vao Instances Chọn Delete "
+},
+{
+	"uri": "http://localhost:1313/categories/",
+	"title": "Categories",
+	"tags": [],
+	"description": "",
+	"content": ""
+},
+{
+	"uri": "http://localhost:1313/tags/",
+	"title": "Tags",
+	"tags": [],
+	"description": "",
+	"content": ""
+}]
